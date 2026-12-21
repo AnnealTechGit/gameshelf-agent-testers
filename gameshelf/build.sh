@@ -16,7 +16,7 @@ while IFS= read -r line; do
   line=${line%$'\r'}
   case "$line" in
     EXPO_PUBLIC_REVENUECAT_*|EXPO_PUBLIC_SENTRY_DSN=*) echo "Skipping ${line%%=*}: kept out of test builds" ;;
-    EXPO_PUBLIC_[A-Z0-9_]*=*) export "$line" ;;
+    EXPO_PUBLIC_*=*) name=${line%%=*}; [[ $name =~ ^EXPO_PUBLIC_[A-Z0-9_]+$ ]] && export "$line" ;;
   esac
 done <<<"${BUILD_ARGS_SECRET:-}"
 : "${EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY:?add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to the BUILD_ARGS secret}"
