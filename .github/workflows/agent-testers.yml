@@ -145,7 +145,7 @@ jobs:
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }   # Game Shelf: Expo 57 / React Native 0.86 (EAS builds on Node 22)
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4   # Gradle cache between runs
@@ -206,7 +206,7 @@ jobs:
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }   # Game Shelf: Expo 57 / React Native 0.86 (EAS builds on Node 22)
       - uses: actions/setup-java@v4   # Kotlin Multiplatform builds call Gradle from Xcode
         with: { distribution: temurin, java-version: "17" }
       - name: Latest Xcode
@@ -339,6 +339,13 @@ jobs:
           sudo groupadd -f noinet && sudo usermod -aG noinet "$USER"
           sudo iptables -I OUTPUT -m owner --gid-owner noinet ! -o lo -j REJECT
           sudo ip6tables -I OUTPUT -m owner --gid-owner noinet ! -o lo -j REJECT
+
+      # Game Shelf: test sign-in from the APP_LOGIN secret, written only on the runner (never committed,
+      # never in the public log). The agent may read briefs/**; the file goes with the runner.
+      - name: App sign-in for the agent (APP_LOGIN secret)
+        env: { APP_LOGIN: "${{ secrets.APP_LOGIN }}" }
+        run: |
+          if [ -n "$APP_LOGIN" ]; then printf '%s\n' "$APP_LOGIN" > briefs/app-login.md; echo "Sign-in provided"; else echo "No APP_LOGIN secret: testers stay signed out"; fi
 
       - name: Emulator + agent
         uses: reactivecircus/android-emulator-runner@v2
@@ -479,6 +486,13 @@ jobs:
           BUG_REPORT: ${{ inputs.bug_report }}
           GH_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
         run: bash scripts/bug_report.sh
+
+      # Game Shelf: test sign-in from the APP_LOGIN secret, written only on the runner (never committed,
+      # never in the public log). The agent may read briefs/**; the file goes with the runner.
+      - name: App sign-in for the agent (APP_LOGIN secret)
+        env: { APP_LOGIN: "${{ secrets.APP_LOGIN }}" }
+        run: |
+          if [ -n "$APP_LOGIN" ]; then printf '%s\n' "$APP_LOGIN" > briefs/app-login.md; echo "Sign-in provided"; else echo "No APP_LOGIN secret: testers stay signed out"; fi
 
       - name: Agent
         env:

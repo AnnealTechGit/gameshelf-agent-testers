@@ -8,3 +8,6 @@ demo-app/ios/
 demo-app/.expo/
 .DS_Store
 __pycache__/
+
+# Game Shelf: test sign-in, written on the runner only
+briefs/app-login.md
